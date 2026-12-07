@@ -206,6 +206,7 @@ const READER_TABLES = [
 async function runMigrations(conn, log) {
   let changed = false;
   changed = (await ensureColumn(conn, 'users', 'is_active', 'TINYINT(1) NOT NULL DEFAULT 1', log)) || changed;
+  changed = (await ensureColumn(conn, 'users', 'bio', 'VARCHAR(300) NULL', log)) || changed;
   for (const [name, sql] of READER_TABLES) changed = (await ensureTable(conn, name, sql, log)) || changed;
   changed = (await ensureColumn(conn, 'comments', 'reader_id', 'INT NULL', log)) || changed;
   /* posts.notified_at — set once the "new story" push + email went out. When the column is first added, every post that

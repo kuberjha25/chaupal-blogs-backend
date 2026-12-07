@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(100) NOT NULL,
   role ENUM('admin','author','seo','marketing') NOT NULL DEFAULT 'author',
   is_active TINYINT(1) NOT NULL DEFAULT 1,
+  bio VARCHAR(300) NULL,
   last_active DATETIME NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

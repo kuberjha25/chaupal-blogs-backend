@@ -154,7 +154,7 @@ router.get(
   a(async (req, res) => {
     const rows = await q(
       `SELECT p.*, c.name AS category, c.slug AS category_slug, b.name AS boli, u.name AS author,
-              u.name AS author_name, m.url_path AS image, m.alt AS image_alt,
+              u.name AS author_name, u.bio AS author_bio, m.url_path AS image, m.alt AS image_alt,
               m.width AS image_width, m.height AS image_height
        FROM posts p
        LEFT JOIN categories c ON c.id = p.category_id
