@@ -90,12 +90,24 @@ function pickStatus(req, wanted) {
   return ['draft', 'review', 'scheduled', 'published'].includes(wanted) ? wanted : 'draft';
 }
 
+/* Column sizes (schema.sql) — a clear 400 instead of a bare "Server error" when a field is too long */
+const LIMITS = { title: 200, dek: 400, seo_title: 160, seo_description: 300, focus_keyword: 120 };
+function tooLong(b) {
+  for (const [k, max] of Object.entries(LIMITS)) {
+    if (b[k] != null && Array.from(String(b[k])).length > max)
+      return `${k.replace(/_/g, ' ')} is too long (${Array.from(String(b[k])).length} characters, max ${max})`;
+  }
+  return null;
+}
+
 /* ---------------- CREATE ---------------- */
 router.post(
   '/',
   requirePerm('edit-content'),
   a(async (req, res) => {
     const b = req.body || {};
+    const longErr = tooLong(b);
+    if (longErr) return res.status(400).json({ error: longErr });
     const status = pickStatus(req, b.status);
     const slug = await uniqueSlug(b.slug || b.title || 'post');
     const r = await q(
@@ -131,6 +143,8 @@ router.put(
       return res.status(403).json({ error: 'This post does not belong to you' });
 
     const b = req.body || {};
+    const longErr = tooLong(b);
+    if (longErr) return res.status(400).json({ error: longErr });
     const canContent = req.user.permissions.includes('edit-content');
     const canMeta = req.user.permissions.includes('edit-meta');
 
